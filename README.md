@@ -1,6 +1,6 @@
-# CineMatch Studio — Movie Intelligence Dashboard
+# WatchWish Studio — Movie Intelligence Dashboard
 
-CineMatch Studio is a high-fidelity business intelligence dashboard for the movie industry. It combines real-world data from **MovieLens 100k** and **TMDB** with an AI-powered **Studio Simulator** to predict market viability and financial ROI.
+WatchWish Studio is a high-fidelity business intelligence dashboard for the movie industry. It combines real-world data from **MovieLens 100k** and **TMDB** with an AI-powered **Studio Simulator** to predict market viability and financial ROI.
 
 ## Features
 - **Real-Time KPIs**: Track total box office, average ROI, and community ratings.

@@ -36,7 +36,7 @@ GENRE_NORMALIZE = {
     "film-noir":       "Thriller",
 }
 
-class CineMatchTFIDF:
+class WatchWishTFIDF:
     """TF-IDF based movie pitch analyzer."""
 
     def __init__(self):

@@ -1,5 +1,5 @@
 """
-api.py — CineMatch Studio Flask REST API
+api.py — WatchWish Studio Flask REST API
 Serves KPIs, genre stats, top movies, and pitch simulation endpoints.
 """
 
@@ -20,7 +20,7 @@ CORS(app)  # allow frontend on any port to call us
 
 # ── Startup: load data + train model ─────────────────────────────────────────
 log.info("=" * 60)
-log.info("CineMatch Studio — Backend Startup")
+log.info("WatchWish Studio — Backend Startup")
 log.info("=" * 60)
 
 df = load_data()               # loads from cache or downloads + enriches
