@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatshWish Studio — Movie Intelligence Dashboard</title>
+    <meta name="description"
+        content="WatshWish Studio: AI-powered movie industry business intelligence, audience prediction, and ROI analytics dashboard.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ─── Sidebar ──────────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="url(#lg)" stroke-width="2.5" />
+                    <path d="M12 10l10 6-10 6V10z" fill="url(#lg)" />
+                    <defs>
+                        <linearGradient id="lg" x1="0" y1="0" x2="32" y2="32">
+                            <stop stop-color="#a855f7" />
+                            <stop offset="1" stop-color="#06b6d4" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <span class="logo-text">WatshWish</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-tooltip="Dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Studio Simulator">
+                <i data-lucide="clapperboard"></i>
+                <span>Simulator</span>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Analytics">
+                <i data-lucide="bar-chart-3"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Audience">
+                <i data-lucide="users"></i>
+                <span>Audience</span>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Campaigns">
+                <i data-lucide="megaphone"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Reports">
+                <i data-lucide="file-text"></i>
+                <span>Reports</span>
+            </a>
+            <a href="#" class="nav-item" data-tooltip="Settings">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-avatar">MN</div>
+            <div class="user-info">
+                <span class="user-name">M. Nahri</span>
+                <span class="user-role">Studio Analyst</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ─── Main Content ─────────────────────────────────────── -->
+    <main class="main">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1 class="page-title">Dashboard</h1>
+                <span class="page-subtitle">Movie Intelligence Overview</span>
+            </div>
+            <div class="topbar-right">
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" placeholder="Search movies, studios…" id="globalSearch">
+                </div>
+                <button class="icon-btn" id="notifBtn"><i data-lucide="bell"></i><span
+                        class="notif-dot"></span></button>
+                <button class="icon-btn" id="themeBtn"><i data-lucide="moon"></i></button>
+            </div>
+        </header>
+
+        <!-- KPI Strip -->
+        <section class="kpi-strip">
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i data-lucide="film"></i></div>
+                <div class="kpi-body">
+                    <span class="kpi-value kpi-movies">…</span>
+                    <span class="kpi-label">Movies Tracked</span>
+                </div>
+                <span class="kpi-trend up">MovieLens 100k</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i data-lucide="dollar-sign"></i></div>
+                <div class="kpi-body">
+                    <span class="kpi-value kpi-revenue">…</span>
+                    <span class="kpi-label">Total Box Office</span>
+                </div>
+                <span class="kpi-trend up">TMDB Data</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon cyan"><i data-lucide="trending-up"></i></div>
+                <div class="kpi-body">
+                    <span class="kpi-value kpi-roi">…</span>
+                    <span class="kpi-label">Avg. ROI</span>
+                </div>
+                <span class="kpi-trend up">Real Financials</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon pink"><i data-lucide="star"></i></div>
+                <div class="kpi-body">
+                    <span class="kpi-value kpi-rating">…</span>
+                    <span class="kpi-label">Avg TMDB Rating</span>
+                </div>
+                <span class="kpi-trend up">Community Score</span>
+            </div>
+        </section>
+
+        <!-- Dashboard Grid -->
+        <section class="dashboard-grid">
+
+            <!-- Studio Simulator -->
+            <div class="card card-simulator" id="simulatorCard">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i data-lucide="sparkles" class="card-icon"></i>
+                        <h2>Studio Simulator</h2>
+                    </div>
+                    <span class="badge badge-ai">AI Powered</span>
+                </div>
+                <p class="card-desc">Pitch your movie idea and get instant market viability, audience predictions, and
+                    ROI estimates.</p>
+                <div class="simulator-input-wrap">
+                    <textarea id="pitchInput"
+                        placeholder="Describe your movie pitch…&#10;&#10;Example: A sci-fi thriller set in 2087 where an AI detective must solve crimes in a city where humans and androids coexist. $120M budget, targeting 18-35 demographic."
+                        rows="5"></textarea>
+                    <div class="simulator-actions">
+                        <div class="sim-controls">
+                            <select id="genreSelect">
+                                <option value="sci-fi">Sci-Fi</option>
+                                <option value="action">Action</option>
+                                <option value="drama">Drama</option>
+                                <option value="comedy">Comedy</option>
+                                <option value="horror">Horror</option>
+                                <option value="animation">Animation</option>
+                            </select>
+                            <select id="budgetSelect">
+                                <option value="low">$10-50M</option>
+                                <option value="mid" selected>$50-150M</option>
+                                <option value="high">$150M+</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" id="analyzePitchBtn">
+                            <i data-lucide="zap"></i>
+                            Analyze Pitch
+                        </button>
+                    </div>
+                </div>
+                <!-- Simulator Result (hidden initially) -->
+                <div class="sim-result hidden" id="simResult">
+                    <div class="sim-result-header">
+                        <span class="sim-result-title">AI Analysis Result</span>
+                        <span class="sim-score">Viability: <strong>87%</strong></span>
+                    </div>
+                    <span class="sim-genre-badge badge badge-ai"
+                        style="display:inline-block;margin-bottom:12px;">Predicted genre: Sci-Fi</span>
+                    <div class="sim-result-metrics">
+                        <div class="sim-metric">
+                            <span class="sim-metric-label">Est. Box Office</span>
+                            <span class="sim-metric-value">$340M</span>
+                        </div>
+                        <div class="sim-metric">
+                            <span class="sim-metric-label">ROI Projection</span>
+                            <span class="sim-metric-value">2.8x</span>
+                        </div>
+                        <div class="sim-metric">
+                            <span class="sim-metric-label">Risk Level</span>
+                            <span class="sim-metric-value caution">Medium</span>
+                        </div>
+                    </div>
+                    <!-- Similar films from TF-IDF -->
+                    <div class="sim-films-section hidden" id="simFilmsSection">
+                        <div class="sim-films-label">Most Similar Films (TF-IDF)</div>
+                        <div class="sim-films-list" id="simFilms"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROI vs Budget Bar Chart -->
+            <div class="card card-chart" id="roiChartCard">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i data-lucide="bar-chart-3" class="card-icon"></i>
+                        <h2>ROI vs Production Budget</h2>
+                    </div>
+                    <div class="chart-controls">
+                        <button class="chip active" data-view="bar">Bar</button>
+                        <button class="chip" data-view="scatter">Scatter</button>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="roiBarChart"></canvas>
+                    <canvas id="roiScatterChart" class="hidden"></canvas>
+                </div>
+            </div>
+
+            <!-- Predictive Audience -->
+            <div class="card card-audience" id="audienceCard">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i data-lucide="target" class="card-icon"></i>
+                        <h2>Predictive Audience</h2>
+                    </div>
+                    <span class="badge badge-live">Live</span>
+                </div>
+                <div class="audience-ring-wrap">
+                    <svg class="audience-ring" viewBox="0 0 160 160">
+                        <circle class="ring-bg" cx="80" cy="80" r="70" />
+                        <circle class="ring-fg" cx="80" cy="80" r="70" id="audienceRing" />
+                    </svg>
+                    <div class="audience-ring-label">
+                        <span class="ring-pct" id="audiencePct">0%</span>
+                        <span class="ring-sub">Match</span>
+                    </div>
+                </div>
+                <div class="audience-detail">
+                    <span class="audience-genre">
+                        <i data-lucide="rocket"></i> Sci-Fi Fans
+                    </span>
+                    <p class="audience-insight">Strong alignment with 18–34 male demographic, streaming-first audience.
+                        High social media engagement predicted.</p>
+                </div>
+                <div class="audience-tags">
+                    <span class="tag">18-34 Demo</span>
+                    <span class="tag">Streaming</span>
+                    <span class="tag">Social Buzz</span>
+                    <span class="tag">Franchise Potential</span>
+                </div>
+            </div>
+
+            <!-- Genre Performance Table -->
+            <div class="card card-table" id="genreTableCard">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <i data-lucide="list" class="card-icon"></i>
+                        <h2>Genre Performance</h2>
+                    </div>
+                    <span class="badge">2024–2026</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Movie (TMDB)</th>
+                                <th>Budget</th>
+                                <th>Revenue</th>
+                                <th>ROI</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">Loading
+                                    real data from TMDB…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ─── Movie Details Modal ─────────────────────────────── -->
+    <div class="modal-overlay hidden" id="movieModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal"><i data-lucide="x"></i></button>
+            <div class="modal-grid">
+                <div class="modal-poster-wrap">
+                    <img src="" alt="Movie Poster" id="modalPoster" class="modal-poster">
+                </div>
+                <div class="modal-info">
+                    <h2 id="modalTitle" class="modal-title">Movie Title</h2>
+                    <div class="modal-meta">
+                        <span id="modalGenre" class="badge">Genre</span>
+                        <span id="modalYear" class="badge">Year</span>
+                    </div>
+                    <p id="modalOverview" class="modal-overview">Movie overview text goes here...</p>
+
+                    <div class="modal-stats-grid">
+                        <div class="modal-stat">
+                            <span class="stat-label">Budget</span>
+                            <span id="modalBudget" class="stat-value">$0</span>
+                        </div>
+                        <div class="modal-stat">
+                            <span class="stat-label">Revenue</span>
+                            <span id="modalRevenue" class="stat-value">$0</span>
+                        </div>
+                        <div class="modal-stat">
+                            <span class="stat-label">ROI</span>
+                            <span id="modalROI" class="stat-value">0x</span>
+                        </div>
+                        <div class="modal-stat">
+                            <span class="stat-label">Rating</span>
+                            <div class="rating-flex">
+                                <i data-lucide="star" class="star-icon"></i>
+                                <span id="modalRating" class="stat-value">0.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
