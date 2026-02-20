@@ -180,22 +180,54 @@ def _compute_rating_stats(movies_en: pd.DataFrame, ratings: pd.DataFrame) -> pd.
 # ── Main public loader ────────────────────────────────────────────────────────
 def load_data(force_refresh: bool = False) -> pd.DataFrame:
     """
-    Load enriched movie data (cached after first run).
-    Returns a DataFrame with all movie + TMDB + rating columns.
+    Load movie data from the new films20m.csv dataset.
+    Maps columns to the expected internal schema.
     """
-    if not force_refresh and os.path.exists(ENRICHED_PATH):
-        log.info("Loading cached enriched data …")
-        df = pd.read_csv(ENRICHED_PATH)
-        return df
+    FILMS_PATH = os.path.join(DATA_DIR, "films20m.csv")
+    
+    if not os.path.exists(FILMS_PATH):
+        log.error(f"New dataset not found at {FILMS_PATH}. Falling back to old cache if exists.")
+        if os.path.exists(ENRICHED_PATH):
+            return pd.read_csv(ENRICHED_PATH)
+        raise FileNotFoundError(f"Missing {FILMS_PATH}")
 
-    movies_raw, ratings = _load_movielens_raw()
-    movies_en = _enrich_with_tmdb(movies_raw)
-    movies_en = _compute_rating_stats(movies_en, ratings)
+    log.info(f"Loading expanded dataset from {FILMS_PATH} …")
+    df_raw = pd.read_csv(FILMS_PATH)
+    
+    # Map films20m.csv columns to internal schema
+    # films20m: movieId,title,genres,imdbId,tmdbId,description,poster_url,note_tmdb,budget,revenue,popularity,roi,release_date
+    df = pd.DataFrame()
+    df["movie_id"]    = df_raw["movieId"]
+    df["title"]       = df_raw["title"]
+    df["tmdb_id"]     = df_raw["tmdbId"]
+    df["overview"]    = df_raw["description"].fillna("")
+    df["budget"]      = df_raw["budget"].fillna(0)
+    df["revenue"]     = df_raw["revenue"].fillna(0)
+    df["vote_average"] = df_raw["note_tmdb"].fillna(0)
+    df["popularity"]  = df_raw["popularity"].fillna(0)
+    df["poster_path"] = df_raw["poster_url"].fillna("")
+    df["tmdb_genres"] = df_raw["genres"].fillna("")
+    df["ml_genres"]   = df_raw["genres"].fillna("") # fallback
+    
+    # Extract year from release_date (YYYY-MM-DD) or fallback to title extraction
+    def _get_year(row):
+        try:
+            if pd.notna(row["release_date"]):
+                return float(str(row["release_date"])[:4])
+        except: pass
+        # Fallback to title: "Toy Story (1995)"
+        import re
+        match = re.search(r"\((\d{4})\)", str(row["title"]))
+        return float(match.group(1)) if match else np.nan
 
-    os.makedirs(DATA_DIR, exist_ok=True)
-    movies_en.to_csv(ENRICHED_PATH, index=False)
-    log.info(f"Saved enriched data → {ENRICHED_PATH}")
-    return movies_en
+    df["year"] = df_raw.apply(_get_year, axis=1)
+    
+    # Add dummy ml_rating/rating_count if needed for compatibility
+    df["ml_rating"] = df["vote_average"]
+    df["rating_count"] = 100 # placeholder
+    
+    log.info(f"Loaded {len(df)} movies from expanded dataset.")
+    return df
 
 
 # ── Genre-level aggregation ───────────────────────────────────────────────────

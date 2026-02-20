@@ -14,25 +14,25 @@ log = logging.getLogger(__name__)
 
 # Genre normalization: map varied genre names to canonical ones
 GENRE_NORMALIZE = {
-    "science fiction": "Sci-Fi",
-    "sci-fi":          "Sci-Fi",
+    "science fiction": "Science-fiction",
+    "sci-fi":          "Science-fiction",
     "action":          "Action",
-    "adventure":       "Adventure",
+    "adventure":       "Aventure",
     "animation":       "Animation",
-    "comedy":          "Comedy",
-    "drama":           "Drama",
-    "horror":          "Horror",
+    "comedy":          "Comédie",
+    "drama":           "Drame",
+    "horror":          "Horreur",
     "thriller":        "Thriller",
     "romance":         "Romance",
-    "mystery":         "Mystery",
+    "mystery":         "Mystère",
     "crime":           "Crime",
-    "documentary":     "Documentary",
-    "fantasy":         "Fantasy",
+    "documentary":     "Documentaire",
+    "fantasy":         "Fantastique",
     "family":          "Animation",
     "children":        "Animation",
-    "war":             "War",
+    "war":             "Guerre",
     "western":         "Western",
-    "musical":         "Musical",
+    "musical":         "Comédie musicale",
     "film-noir":       "Thriller",
 }
 
@@ -42,9 +42,9 @@ class WatchWishTFIDF:
     def __init__(self):
         self.vectorizer = TfidfVectorizer(
             analyzer="word",
-            stop_words="english",
+            stop_words=["le", "la", "les", "un", "une", "des", "ce", "cette", "ces", "mon", "ton", "son", "mes", "tes", "ses", "notre", "votre", "leur", "nos", "vos", "leurs", "qui", "que", "quoi", "dont", "où", "quel", "quelle", "quels", "quelles", "et", "ou", "mais", "donc", "ni", "car", "si", "comme", "quand", "pour", "dans", "sur", "avant", "après", "avec", "sans", "sous", "par", "pour", "chez", "être", "avoir", "faire", "dire", "pouvoir", "vouloir", "devoir", "savoir", "venir", "aller", "falloir", "croire", "falloir", "homme", "femme", "enfant", "jour", "monde", "vie", "temps", "moment", "main", "oeil", "corps", "tête", "fille", "partie", "année", "petit", "grand", "beau", "nouveau", "vrai", "seul", "autre", "même", "tout", "quelque", "plus", "très", "bien", "ici", "maintenant", "toujours", "jamais", "souvent", "déjà", "encore", "peu", "trop", "beaucoup", "assez"],
             ngram_range=(1, 2),
-            max_features=12000,
+            max_features=15000,
             sublinear_tf=True,
         )
         self.matrix = None
@@ -60,9 +60,9 @@ class WatchWishTFIDF:
             genres   = str(row.get("tmdb_genres") or row.get("ml_genres", "")).replace("|", " ")
             overview = str(row.get("overview", ""))
             
-            # Clean text: lowercase and remove non-alphanumeric (except space)
+            # Clean text: lowercase and remove non-alphanumeric (keep French accents)
             full_text = f"{title} {title} {genres} {overview}".lower() # repeat title for weighting
-            full_text = re.sub(r"[^a-z0-9\s]", "", full_text)
+            full_text = re.sub(r"[^a-z0-9àâäéèêëïîôöùûüç\s]", "", full_text)
             return " ".join(full_text.split()) # normalize whitespace
 
         return df.apply(_row_text, axis=1).tolist()
@@ -107,7 +107,7 @@ class WatchWishTFIDF:
         if genre_votes:
             predicted_genre = max(genre_votes, key=genre_votes.get)
         else:
-            predicted_genre = "Drama"
+            predicted_genre = "Drame"
 
         # ── Financial estimates (only from movies with real data) ─────────────
         fin = top_movies[(top_movies["budget"] > 0) & (top_movies["revenue"] > 0)].copy()
@@ -146,11 +146,11 @@ class WatchWishTFIDF:
 
         # ── Risk level ───────────────────────────────────────────────────────
         if viability >= 75:
-            risk = "Low"
+            risk = "Bas"
         elif viability >= 55:
-            risk = "Medium"
+            risk = "Moyen"
         else:
-            risk = "High"
+            risk = "Élevé"
 
         # ── Similar films cards ───────────────────────────────────────────────
         similar_films = []

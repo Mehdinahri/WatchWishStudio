@@ -9,7 +9,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 from data_loader import load_data, genre_stats, compute_kpis
-from tfidf_model import CineMatchTFIDF
+from tfidf_model import WatchWishTFIDF
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
 logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(levelname)s  %(message)s")
@@ -24,7 +24,7 @@ log.info("WatchWish Studio — Backend Startup")
 log.info("=" * 60)
 
 df = load_data()               # loads from cache or downloads + enriches
-model = CineMatchTFIDF()
+model = WatchWishTFIDF()
 model.train(df)
 
 _genre_stats = genre_stats(df)
@@ -56,11 +56,20 @@ def api_stats():
 @app.route("/api/movies/top", methods=["GET"])
 def api_top_movies():
     """
-    Return top movies by ROI (only those with real TMDB financial data).
-    ?limit=20
+    Return top movies by ROI.
+    ?limit=20&genre=Sci-Fi
     """
-    limit = min(int(request.args.get("limit", 20)), 50)
+    limit = min(int(request.args.get("limit", 20)), 100)
+    genre = request.args.get("genre", "").strip()
+    
     tmp = df[(df["budget"] > 0) & (df["revenue"] > 0)].copy()
+    
+    if genre:
+        # Simple case-insensitive match in genres string
+        tmp = tmp[tmp["tmdb_genres"].str.contains(genre, case=False, na=False) | 
+                  tmp["ml_genres"].str.contains(genre, case=False, na=False)]
+        limit = min(limit, 50) # allow more for genre deep dive if needed
+
     tmp["roi"] = tmp["revenue"] / tmp["budget"]
     top = tmp.nlargest(limit, "roi")
 
@@ -72,9 +81,9 @@ def api_top_movies():
             "genres":      str(row.get("tmdb_genres") or row.get("ml_genres", "")),
             "budget_m":    round(row["budget"] / 1e6, 1),
             "revenue_m":   round(row["revenue"] / 1e6, 1),
-            "roi":         round(row["roi"], 2),
+            "roi":         round(row["roi"], 1),
             "vote_average": round(float(row.get("vote_average", 0)), 1),
-            "ml_rating":   round(float(row.get("ml_rating", 0)), 2) if row.get("ml_rating") == row.get("ml_rating") else None,
+            "overview":    str(row.get("overview", "")),
             "poster":      str(row.get("poster_path", "")),
         })
 
@@ -91,7 +100,7 @@ def api_simulate():
     pitch = str(body.get("pitch", "")).strip()
 
     if not pitch or len(pitch) < 10:
-        return _error("Pitch must be at least 10 characters.")
+        return _error("Le pitch doit contenir au moins 10 caractères.")
 
     try:
         result = model.analyze_pitch(pitch, top_k=8)

@@ -11,13 +11,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     initChartSwitcher();
     initSimulator();
     initModal();
+    initNavigation();
 
     // Try to load real data; fallback to demo data and poll if backend is not up
     let isBackendAlive = await checkBackend();
     if (isBackendAlive) {
         await loadRealData();
     } else {
-        console.warn("Backend unavailable — using demo data. Polling for backend...");
+        console.warn("Serveur indisponible — utilisation des données démo. Tentative de connexion...");
         initDemoKPIs();
         initDemoCharts();
         initDemoTable();
@@ -26,7 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const pollInterval = setInterval(async () => {
             isBackendAlive = await checkBackend();
             if (isBackendAlive) {
-                console.log("Backend is now alive! Loading real data...");
+                console.log("Serveur connecté ! Chargement des données réelles...");
                 clearInterval(pollInterval);
                 await loadRealData();
             }
@@ -172,7 +173,7 @@ function renderCharts(stats) {
                     yAxisID: "y"
                 },
                 {
-                    label: "Avg Budget ($M)",
+                    label: "Budget moyen ($M)",
                     data: budgets,
                     backgroundColor: "rgba(255,255,255,.06)",
                     borderColor: "rgba(255,255,255,.12)",
@@ -195,8 +196,8 @@ function renderCharts(stats) {
                     cornerRadius: 10, padding: 12, titleFont: { weight: 600 },
                     callbacks: {
                         label: ctx => ctx.dataset.label.startsWith("ROI")
-                            ? `ROI: ${ctx.raw}x`
-                            : `Budget: $${ctx.raw}M`
+                            ? `ROI : ${ctx.raw}x`
+                            : `Budget : $${ctx.raw}M`
                     }
                 }
             },
@@ -211,10 +212,17 @@ function renderCharts(stats) {
                 },
                 y1: {
                     position: "right",
-                    title: { display: true, text: "Avg Budget ($M)" },
+                    title: { display: true, text: "Budget moyen ($M)" },
                     grid: { drawOnChartArea: false },
                     ticks: { callback: v => "$" + v + "M" },
                     beginAtZero: true
+                }
+            },
+            onClick: (event, elements) => {
+                if (elements.length > 0) {
+                    const index = elements[0].index;
+                    const genre = barChart.data.labels[index];
+                    navigateTo('audience', genre);
                 }
             }
         }
@@ -237,6 +245,13 @@ function renderCharts(stats) {
         options: {
             responsive: true, maintainAspectRatio: false,
             animation: { duration: 1100, easing: "easeOutQuart" },
+            onClick: (event, elements) => {
+                if (elements.length > 0) {
+                    const datasetIndex = elements[0].datasetIndex;
+                    const genre = scatterChart.data.datasets[datasetIndex].label;
+                    navigateTo('audience', genre);
+                }
+            },
             plugins: {
                 legend: { position: "top", align: "end", labels: { boxWidth: 10, usePointStyle: true, padding: 14 } },
                 tooltip: {
@@ -246,16 +261,16 @@ function renderCharts(stats) {
                     callbacks: {
                         title: ctx => ctx[0].dataset.label,
                         label: ctx => [
-                            `Budget: $${ctx.raw.x}M`,
-                            `ROI: ${ctx.raw.y}x`,
-                            `Revenue: $${Math.round(ctx.raw.r * 60)}M`
+                            `Budget : $${ctx.raw.x}M`,
+                            `ROI : ${ctx.raw.y}x`,
+                            `Revenus : $${Math.round(ctx.raw.r * 60)}M`
                         ]
                     }
                 }
             },
             scales: {
                 x: {
-                    title: { display: true, text: "Avg Production Budget ($M)" },
+                    title: { display: true, text: "Budget de production moyen ($M)" },
                     grid: { color: "rgba(255,255,255,.04)" },
                     ticks: { callback: v => "$" + v + "M" }
                 },
@@ -377,7 +392,7 @@ function initSimulator() {
         }
 
         // Loading state
-        btn.innerHTML = '<span class="loader"></span> Analyzing…';
+        btn.innerHTML = '<span class="loader"></span> Analyse en cours...';
         btn.disabled = true;
         result.classList.add("hidden");
 
@@ -408,7 +423,7 @@ function initSimulator() {
         } catch (e) {
             console.error("Simulation error:", e);
         } finally {
-            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Analyze Pitch';
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Analyser le Pitch';
             btn.disabled = false;
         }
     });
@@ -425,7 +440,7 @@ function populateSimResult(d) {
 
     // Genre badge
     const genreBadge = document.querySelector(".sim-genre-badge");
-    if (genreBadge) genreBadge.textContent = "Predicted genre: " + d.predicted_genre;
+    if (genreBadge) genreBadge.textContent = "Genre prédit : " + d.predicted_genre;
 
     // Audience match update
     const pctEl = document.getElementById("audiencePct");
@@ -447,7 +462,7 @@ function populateSimResult(d) {
             <div class="sim-film-info">
               <span class="sim-film-title">${f.title}${f.year ? ` (${f.year})` : ""}</span>
               <span class="sim-film-meta">${f.genres.split("|").slice(0, 2).join(" · ")}</span>
-              ${f.revenue_m ? `<span class="sim-film-revenue">$${f.revenue_m}M gross · ${f.similarity}% match</span>` : `<span class="sim-film-revenue">${f.similarity}% match</span>`}
+              ${f.revenue_m ? `<span class="sim-film-revenue">$${f.revenue_m}M recettes · ${f.similarity}% de correspondance</span>` : `<span class="sim-film-revenue">${f.similarity}% de correspondance</span>`}
             </div>
           </div>
         `).join("");
@@ -498,7 +513,7 @@ function showMovieModal(m) {
     document.getElementById("modalTitle").textContent = m.title;
     document.getElementById("modalGenre").textContent = (m.genres || "").split("|").join(" · ");
     document.getElementById("modalYear").textContent = m.year || "";
-    document.getElementById("modalOverview").textContent = m.overview || "No overview available for this title.";
+    document.getElementById("modalOverview").textContent = m.overview || "Aucun synopsis disponible pour ce titre.";
 
     document.getElementById("modalBudget").textContent = m.budget_m ? `$${m.budget_m}M` : "N/A";
     document.getElementById("modalRevenue").textContent = m.revenue_m ? `$${m.revenue_m}M` : "N/A";
@@ -522,9 +537,85 @@ function initSidebar() {
     document.querySelectorAll(".nav-item").forEach(item => {
         item.addEventListener("click", e => {
             e.preventDefault();
-            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-            item.classList.add("active");
+            const page = item.dataset.page;
+            if (page) navigateTo(page);
         });
+    });
+}
+
+function initNavigation() {
+    document.getElementById("backToDash").addEventListener("click", () => navigateTo("dashboard"));
+}
+
+async function navigateTo(view, genre = null) {
+    document.querySelectorAll(".nav-item").forEach(n => {
+        n.classList.toggle("active", n.dataset.page === view);
+    });
+
+    document.getElementById("dashboardView").classList.toggle("hidden", view !== "dashboard");
+    document.getElementById("audienceView").classList.toggle("hidden", view !== "audience");
+
+    if (view === "audience" && genre) {
+        loadGenreAudience(genre);
+    }
+}
+
+async function loadGenreAudience(genre) {
+    const title = document.getElementById("audienceGenreTitle");
+    title.textContent = genre;
+
+    // Smooth transition
+    const grid = document.querySelector(".audience-grid");
+    grid.style.opacity = "0";
+    setTimeout(() => grid.style.opacity = "1", 200);
+
+    // Fetch genre stats from current state (already loaded in DEMO_GENRE_STATS or real stats)
+    const allStats = await fetch(`${API_BASE}/stats`).then(r => r.json()).catch(() => ({ data: [] }));
+    const stats = allStats.status === "ok" ? allStats.data.find(s => s.genre === genre) : null;
+
+    if (stats) {
+        document.getElementById("genreAvgRoi").textContent = stats.avg_roi + "x";
+        document.getElementById("genreAvgBudget").textContent = "$" + stats.avg_budget + "M";
+
+        // Compute "market share" based on count Proportion
+        const totalCount = allStats.data.reduce((acc, s) => acc + s.count, 0);
+        const share = Math.round((stats.count / totalCount) * 100);
+        document.getElementById("genreMarketShare").textContent = share + "%";
+    }
+
+    // Fetch top 10 for this genre
+    try {
+        const res = await fetch(`${API_BASE}/movies/top?genre=${encodeURIComponent(genre)}&limit=10`);
+        const json = await res.json();
+        renderVanguardTable(json.data);
+    } catch (e) { console.error("Genre movies load failed:", e); }
+
+    // Simulate demographic update
+    const bars = document.querySelectorAll(".demo-fill");
+    bars.forEach(b => b.style.width = "0%");
+    setTimeout(() => {
+        bars[0].style.width = (70 + Math.random() * 20) + "%";
+        bars[1].style.width = (80 + Math.random() * 15) + "%";
+        bars[2].style.width = (40 + Math.random() * 30) + "%";
+    }, 500);
+}
+
+function renderVanguardTable(movies) {
+    const tbody = document.querySelector("#genreVanguardTable tbody");
+    if (!tbody) return;
+    tbody.innerHTML = movies.map((m, i) => `
+        <tr class="clickable-row">
+            <td>${m.title}</td>
+            <td>${m.year || ""}</td>
+            <td class="up">${m.roi}x</td>
+            <td>$${m.revenue_m}M</td>
+            <td>⭐ ${m.vote_average}</td>
+        </tr>
+    `).join("");
+
+    tbody.querySelectorAll("tr").forEach((row, i) => {
+        row.style.cursor = "pointer";
+        row.addEventListener("click", () => showMovieModal(movies[i]));
     });
 }
 

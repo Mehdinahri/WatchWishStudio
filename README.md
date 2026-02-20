@@ -1,50 +1,50 @@
-# WatchWish Studio — Movie Intelligence Dashboard
+# WatchWish Studio — Tableau de Bord d'Intelligence Cinématographique
 
-WatchWish Studio is a high-fidelity business intelligence dashboard for the movie industry. It combines real-world data from **MovieLens 100k** and **TMDB** with an AI-powered **Studio Simulator** to predict market viability and financial ROI.
+WatchWish Studio est un tableau de bord d'intelligence d'affaires haute fidélité pour l'industrie cinématographique. Il combine des données réelles de **MovieLens 100k** et **TMDB** avec un **Simulateur de Studio** alimenté par l'IA pour prédire la viabilité du marché et le ROI financier.
 
-## Features
-- **Real-Time KPIs**: Track total box office, average ROI, and community ratings.
-- **Interactive Analytics**: Visualize ROI vs. Production Budget by genre with Chart.js.
-- **Studio Simulator**: Pitch a movie idea (free-text) and get an AI analysis using TF-IDF similarity.
-- **Movie Intelligence**: Explore detailed statistics (budgets, posters, synopses) in high-fidelity modals.
-- **Glassmorphism UI**: Sleek dark mode design with neon accents and micro-animations.
+## Fonctionnalités
+- **KPI en temps réel** : Suivez le box-office total, le ROI moyen et les notes de la communauté.
+- **Analyses interactives** : Visualisez le ROI par rapport au budget de production par genre avec Chart.js.
+- **Simulateur de Studio** : Pitchez une idée de film (texte libre) et obtenez une analyse IA utilisant la similarité TF-IDF.
+- **Intelligence Cinématographique** : Explorez des statistiques détaillées (budgets, affiches, synopsis) dans des fenêtres modales haute fidélité.
+- **Interface Glassmorphism** : Design mode sombre élégant avec des accents néon et des micro-animations.
 
-## Tech Stack
-- **Frontend**: Vanilla HTML5, CSS3, JavaScript (ES6+), Chart.js, Lucide Icons.
-- **Backend**: Python 3.12, Flask, Scikit-learn, Pandas, Requests.
-- **Data**: MovieLens 100k (LensRes), TMDB API.
+## Stack Technique
+- **Frontend** : HTML5, CSS3, JavaScript (ES6+), Chart.js, Lucide Icons.
+- **Backend** : Python 3.12, Flask, Scikit-learn, Pandas, Requests.
+- **Données** : MovieLens 100k (LensRes), TMDB API.
 
-## Setup & Installation
+## Configuration & Installation
 
-### 1. Prerequisite: TMDB API Key
-The project uses the TMDB API to fetch movie posters, budgets, and revenue. Ensure you have an API key.
-Currently used key: `5397e620fd3a7e92001e39c5bd3367ab` (baked into `data_loader.py`).
+### 1. Prérequis : Clé API TMDB
+Le projet utilise l'API TMDB pour récupérer les affiches, les budgets et les revenus. Assurez-vous d'avoir une clé API.
+Clé actuellement utilisée : `5397e620fd3a7e92001e39c5bd3367ab` (intégrée dans `data_loader.py`).
 
-### 2. Backend Setup
+### 2. Configuration du Backend
 ```bash
 cd backend
 python -m venv venv
-# Windows:
+# Windows :
 venv\Scripts\activate
-# Linux/Mac:
+# Linux/Mac :
 source venv/bin/activate
 
 pip install -r requirements.txt
 python api.py
 ```
-*Note: The first run takes ~10-15 minutes to download MovieLens and enrich ~1,600 movies from TMDB. Results are cached in `backend/data/movies_enriched.csv` after the first run.*
+*Note : La première exécution prend environ 10-15 minutes pour télécharger MovieLens et enrichir ~1 600 films via TMDB. Les résultats sont mis en cache dans `backend/data/movies_enriched.csv` après la première exécution.*
 
-### 3. Frontend Setup
-Simply host the root directory using any local server (e.g., Live Server in VSCode or `npx http-server`).
+### 3. Configuration du Frontend
+Hébergez simplement le répertoire racine via un serveur local (ex: extension Live Server dans VSCode ou `npx http-server`).
 ```bash
 npx http-server ./
 ```
-Then navigate to `http://localhost:8080` (or the port specified).
+Ensuite, accédez à `http://localhost:8080`.
 
-## Project Structure
-- `index.html`: Main dashboard UI.
-- `app.js`: Frontend logic, chart rendering, and API polling.
-- `style.css`: Design system and glassmorphism styling.
-- `backend/api.py`: Flask API entry point.
-- `backend/data_loader.py`: Handles data ingestion, cleaning, and TMDB enrichment.
-- `backend/tfidf_model.py`: TF-IDF similarity engine for movie pitches.
+## Structure du Projet
+- `index.html` : Interface principale.
+- `app.js` : Logique frontend, rendu des graphiques et polling API.
+- `style.css` : Système de design et styles glassmorphism.
+- `backend/api.py` : Point d'entrée de l'API Flask.
+- `backend/data_loader.py` : Gestion de l'ingestion, du nettoyage et de l'enrichissement TMDB.
+- `backend/tfidf_model.py` : Moteur de similarité TF-IDF pour les pitchs de films.
